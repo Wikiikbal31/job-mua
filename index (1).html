@@ -1,0 +1,386 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#a3224f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Job MUA"><title>Catatan job MUA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: satu kolom sempit untuk HP. Kartu total berwarna di atas, form cepat, lalu daftar job dan rekap bulanan. */
+:root{
+  --bg:#f8f5f6; --surface:#ffffff; --fg:#2b2127; --muted:#75666e; --line:#e9e0e4;
+  --accent:#a3224f; --accent-fg:#ffffff; --accent-soft:#f6e3ea;
+  --ok:#1f7a55; --ok-soft:#dff2e9; --warn:#a8570f; --warn-soft:#fbead6; --bar:#d9a9bb;
+  --font-display:"Bricolage Grotesque","Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#19131a; --surface:#241b25; --fg:#f2e9ee; --muted:#a898a2; --line:#37293a;
+  --accent:#e5799f; --accent-fg:#2a0f1a; --accent-soft:#3a2230;
+  --ok:#6fd1a2; --ok-soft:#1f3a2e; --warn:#f0b070; --warn-soft:#3b2c1a; --bar:#7c4a60; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#19131a; --surface:#241b25; --fg:#f2e9ee; --muted:#a898a2; --line:#37293a;
+  --accent:#e5799f; --accent-fg:#2a0f1a; --accent-soft:#3a2230;
+  --ok:#6fd1a2; --ok-soft:#1f3a2e; --warn:#f0b070; --warn-soft:#3b2c1a; --bar:#7c4a60; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0}
+h1,h2,.num{font-family:var(--font-display)}
+h1{font-size:26px;line-height:1.1;margin:2px 0 0;font-weight:700;text-wrap:balance}
+h2{font-size:17px;margin:0;font-weight:700}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num,.tnum{font-variant-numeric:tabular-nums}
+
+.hero{background:var(--accent);color:var(--accent-fg);border-radius:20px;padding:20px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.hero p{margin:0}
+.hero-label{font-size:13px;opacity:.85}
+.hero-num{font-family:var(--font-display);font-weight:700;font-size:clamp(34px,10vw,46px);line-height:1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.meter{height:8px;border-radius:99px;background:color-mix(in srgb,var(--accent-fg) 25%,transparent);overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--accent-fg);border-radius:99px}
+.split{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin-top:2px}
+.split div{display:flex;flex-direction:column;min-width:0}
+.split span{font-size:12px;opacity:.85}
+.split strong{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.period{font-size:12px;opacity:.85}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:4px}
+input{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+input::placeholder{color:var(--muted);opacity:.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .full{grid-column:1/-1}
+.hint{margin:0;font-size:12px;color:var(--muted)}
+.sum{margin:0;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.msg{margin:0;font-size:13px;color:var(--warn);min-height:0}
+.msg:empty{display:none}
+.btn{min-height:46px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:16px;cursor:pointer;padding:0 18px}
+.btn:disabled{opacity:.6}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin:0}
+.note:empty{display:none}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 -2px}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.job{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.job-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.job-name{font-weight:600;overflow-wrap:anywhere}
+.job-date{font-size:12px;color:var(--muted)}
+.job-fee{font-family:var(--font-display);font-weight:700;font-size:17px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.job-mid{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.due{background:var(--warn-soft);color:var(--warn)}
+.acts{display:flex;gap:8px}
+.mini{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:500;cursor:pointer}
+.mini.danger.armed{border-color:var(--warn);color:var(--warn);font-weight:600}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--muted);font-size:14px;margin:0}
+.empty b{color:var(--fg)}
+
+.months{display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;font-size:13px}
+.mrow .track{height:10px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+.mrow .track i{display:block;height:100%;background:var(--bar);border-radius:99px}
+.mrow .v{font-variant-numeric:tabular-nums;font-weight:500;text-align:right}
+@media (max-width:380px){.mrow{grid-template-columns:70px 1fr auto}.split{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:no-preference){.meter span{transition:width .4s ease}}
+</style>
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}</style>
+</head><body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow" id="today"></p>
+    <h1>Catatan job MUA</h1>
+  </header>
+
+  <section class="hero" aria-label="Ringkasan penghasilan">
+    <p class="hero-label">Total penghasilan</p>
+    <p class="hero-num" id="total">Rp 0</p>
+    <div class="meter" aria-hidden="true"><span id="fill"></span></div>
+    <div class="split">
+      <div><span>Sudah masuk</span><strong id="paid">Rp 0</strong></div>
+      <div><span>Belum dibayar</span><strong id="due">Rp 0</strong></div>
+      <div><span>Job</span><strong id="count">0</strong></div>
+    </div>
+    <p class="period" id="period">Semua job</p>
+  </section>
+
+  <p class="note" id="note"></p>
+
+  <section class="card" id="addCard" aria-label="Tambah job">
+    <h2>Catat job baru</h2>
+    <form id="f" autocomplete="off" novalidate>
+      <div class="grid">
+        <div class="full">
+          <label for="quick">Ketik cepat</label>
+          <input id="quick" type="text" placeholder="tiwi dp 50 sisa 150" enterkeyhint="done">
+          <p class="hint" id="quickHint">Angka di bawah 1000 dibaca ribuan (50 = Rp 50.000). Bisa juga 1,5jt atau 200rb.</p>
+        </div>
+        <div>
+          <label for="date">Tanggal</label>
+          <input id="date" type="date">
+        </div>
+        <div>
+          <label for="client">Klien / job</label>
+          <input id="client" type="text" placeholder="Nama klien" maxlength="80">
+        </div>
+        <div>
+          <label for="fee">Fee total (Rp)</label>
+          <input id="fee" type="text" inputmode="numeric" placeholder="200000">
+        </div>
+        <div>
+          <label for="dp">DP (Rp)</label>
+          <input id="dp" type="text" inputmode="numeric" placeholder="50000">
+        </div>
+      </div>
+      <p class="sum" id="sum" style="margin-top:12px"></p>
+      <p class="msg" id="msg" role="status"></p>
+      <button class="btn" id="save" type="submit" style="margin-top:12px;width:100%">Simpan job</button>
+    </form>
+  </section>
+  <p class="note" id="roNote" hidden></p>
+
+  <section aria-label="Daftar job" style="display:flex;flex-direction:column;gap:12px">
+    <h2>Daftar job</h2>
+    <div class="chips" id="chips" role="group" aria-label="Filter bulan"></div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section class="months" id="monthsWrap" aria-label="Rekap per bulan" hidden>
+    <h2>Per bulan</h2>
+    <div class="months" id="months"></div>
+  </section>
+  <section id="backupWrap" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start" hidden>
+    <button class="mini" id="backup" type="button">Unduh cadangan (CSV)</button>
+    <p class="hint">Data tersimpan di HP ini saja. Unduh cadangan sesekali supaya aman kalau HP diganti.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var nf=new Intl.NumberFormat("id-ID");
+  var rp=function(n){return "Rp "+nf.format(Math.round(Number(n)||0))};
+  var pad=function(n){return String(n).padStart(2,"0")};
+  var todayKey=function(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+  var monthName=function(k){var p=k.split("-").map(Number);return new Date(p[0],p[1]-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})};
+  var monthShort=function(k){var p=k.split("-").map(Number);return new Date(p[0],p[1]-1,1).toLocaleDateString("id-ID",{month:"short",year:"2-digit"})};
+  var dayLabel=function(k){var p=k.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"})};
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+  var jobs=[],loaded=false,month="all",canWrite=true,store=null,armed=null,dateTouched=false,armTimer=null;
+
+  function clean(id,d){
+    d=d||{};
+    return {id:id,
+      date:/^\d{4}-\d{2}-\d{2}$/.test(String(d.date))?String(d.date):todayKey(),
+      client:String(d.client||"Tanpa nama").slice(0,80),
+      fee:Math.max(0,Number(d.fee)||0),
+      dp:Math.max(0,Number(d.dp)||0),
+      createdAt:String(d.createdAt||"")};
+  }
+
+  /* ---------- penyimpanan ---------- */
+  function localStore(){
+    var key="mua-jobs",mem=[];
+    try{localStorage.setItem("t","1");localStorage.removeItem("t")}catch(e){setNote("Penyimpanan di browser ini dimatikan, jadi data akan hilang saat halaman ditutup. Matikan mode privat lalu buka lagi.")}
+    try{mem=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){mem=[]}
+    var save=function(){try{localStorage.setItem(key,JSON.stringify(mem))}catch(e){}};
+    var push=function(){jobs=mem.map(function(j){return clean(j.id,j)});loaded=true;render()};
+    return {
+      start:push,
+      add:function(r){mem.push(Object.assign({id:"l"+Date.now().toString(36)},r));save();push();return Promise.resolve()},
+      update:function(id,p){mem=mem.map(function(j){return j.id===id?Object.assign({},j,p):j});save();push();return Promise.resolve()},
+      remove:function(id){mem=mem.filter(function(j){return j.id!==id});save();push();return Promise.resolve()}
+    };
+  }
+  function dbStore(db){
+    var col=db.collection("jobs");
+    return {
+      start:function(){
+        col.onSnapshot(function(s){
+          jobs=s.docs.map(function(d){return clean(d.id,d.data())});
+          loaded=true;render();
+        },function(){loaded=true;setNote("Data tidak bisa dimuat. Tutup lalu buka lagi linknya.");render()});
+      },
+      add:function(r){return col.add(r)},
+      update:function(id,p){return col.doc(id).update(p)},
+      remove:function(id){return col.doc(id).delete()}
+    };
+  }
+  function setNote(t){$("note").textContent=t||""}
+  function writeError(e){
+    if(e&&e.code==="invalid_argument")return "Kamu belum punya izin mengubah data. Minta pemilik link memberi akses Contributor atau Editor.";
+    if(e&&e.code==="quota_exceeded")return "Penyimpanan penuh. Hapus beberapa job lama.";
+    return "Belum tersimpan. Coba lagi sebentar.";
+  }
+
+  /* ---------- ketik cepat ---------- */
+  function toRp(numStr,unit){
+    unit=(unit||"").toLowerCase();
+    if(unit==="jt"||unit==="juta")return Math.round(parseFloat(numStr.replace(",","."))*1e6);
+    if(unit==="rb"||unit==="ribu"||unit==="k")return Math.round(parseFloat(numStr.replace(",","."))*1e3);
+    if(/^\d{1,3}([.,]\d{3})+$/.test(numStr))return parseInt(numStr.replace(/[.,]/g,""),10);
+    var n=parseFloat(numStr.replace(",","."));
+    return n<1000?Math.round(n*1000):Math.round(n);
+  }
+  function parseQuick(text){
+    var re=/\b(dp|sisa|fee|total)\s*[:=]?\s*(\d+(?:[.,]\d+)*)(?:\s*(jt|juta|rb|ribu|k)\b)?/gi;
+    var vals={},m;
+    while((m=re.exec(text))){vals[m[1].toLowerCase()]=toRp(m[2],m[3])}
+    var rest=text.replace(re," ").replace(/\s+/g," ").trim().replace(/^(mua|job)\s+/i,"");
+    var dp=vals.dp,fee=vals.fee!=null?vals.fee:vals.total;
+    if(fee==null&&vals.sisa!=null)fee=(dp||0)+vals.sisa;
+    else if(fee!=null&&dp==null&&vals.sisa!=null)dp=Math.max(0,fee-vals.sisa);
+    return {client:rest,fee:fee,dp:dp};
+  }
+  var digits=function(v){return parseInt(String(v).replace(/\D/g,""),10)||0};
+
+  function updateSum(){
+    var fee=digits($("fee").value),dp=digits($("dp").value);
+    $("sum").textContent=fee||dp?"Fee "+rp(fee)+"  ·  DP "+rp(dp)+"  ·  Sisa "+rp(Math.max(0,fee-dp)):"";
+  }
+  $("quick").addEventListener("input",function(){
+    var p=parseQuick($("quick").value);
+    if($("quick").value.trim()){
+      if(p.client)$("client").value=p.client;
+      if(p.fee!=null)$("fee").value=String(p.fee);
+      if(p.dp!=null)$("dp").value=String(p.dp);
+    }
+    $("msg").textContent="";updateSum();
+  });
+  ["fee","dp"].forEach(function(id){$(id).addEventListener("input",function(){$("msg").textContent="";updateSum()})});
+  $("client").addEventListener("input",function(){$("msg").textContent=""});
+  $("date").addEventListener("input",function(){dateTouched=true});
+
+  $("f").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    if(!store||!canWrite)return;
+    var client=$("client").value.trim(),fee=digits($("fee").value),dp=digits($("dp").value);
+    var date=dateTouched&&$("date").value?$("date").value:todayKey();
+    if(!client){$("msg").textContent="Isi nama klien dulu.";return}
+    if(!fee){$("msg").textContent="Isi fee total. Contoh: 200000.";return}
+    if(dp>fee){$("msg").textContent="DP lebih besar dari fee. Cek lagi angkanya.";return}
+    $("save").disabled=true;
+    store.add({date:date,client:client,fee:fee,dp:dp,createdAt:new Date().toISOString()}).then(function(){
+      $("f").reset();dateTouched=false;$("date").value=todayKey();updateSum();
+      $("msg").textContent="";$("quick").focus();
+      month="all";render();
+    }).catch(function(e){$("msg").textContent=writeError(e)}).then(function(){$("save").disabled=false});
+  });
+
+  /* ---------- tampilan ---------- */
+  function render(){
+    var all=jobs.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.createdAt<b.createdAt?1:-1)});
+    var keys=[];all.forEach(function(j){var k=j.date.slice(0,7);if(keys.indexOf(k)<0)keys.push(k)});
+    if(month!=="all"&&keys.indexOf(month)<0)month="all";
+    var shown=month==="all"?all:all.filter(function(j){return j.date.slice(0,7)===month});
+
+    var fee=0,paid=0;
+    shown.forEach(function(j){fee+=j.fee;paid+=Math.min(j.dp,j.fee)});
+    $("total").textContent=rp(fee);
+    $("paid").textContent=rp(paid);
+    $("due").textContent=rp(fee-paid);
+    $("count").textContent=String(shown.length);
+    $("fill").style.width=fee?Math.round(paid/fee*100)+"%":"0%";
+    $("period").textContent=month==="all"?"Semua job":monthName(month);
+
+    var chips=$("chips");chips.textContent="";
+    if(keys.length){
+      var mk=function(label,val){
+        var b=el("button","chip",label);b.type="button";
+        b.setAttribute("aria-pressed",String(month===val));
+        b.addEventListener("click",function(){month=val;render()});
+        chips.appendChild(b);
+      };
+      mk("Semua","all");keys.forEach(function(k){mk(monthName(k),k)});
+      chips.hidden=false;
+    }else chips.hidden=true;
+
+    var list=$("list");list.textContent="";
+    if(!loaded){
+      list.appendChild(el("li","empty","Memuat data…"));
+    }else if(!shown.length){
+      var li=el("li","empty");
+      li.appendChild(el("b",null,"Belum ada job. "));
+      li.appendChild(document.createTextNode("Ketik di kolom atas, misalnya tiwi dp 50 sisa 150, lalu tekan Simpan job."));
+      list.appendChild(li);
+    }else{
+      shown.forEach(function(j){
+        var due=Math.max(0,j.fee-j.dp),ok=due===0;
+        var li=el("li","job");
+        var top=el("div","job-top");
+        var left=el("div");left.appendChild(el("div","job-name",j.client));left.appendChild(el("div","job-date",dayLabel(j.date)));
+        top.appendChild(left);top.appendChild(el("div","job-fee",rp(j.fee)));
+        var mid=el("div","job-mid");
+        mid.appendChild(el("span",null,"DP "+rp(Math.min(j.dp,j.fee))+"  ·  Sisa "+rp(due)));
+        mid.appendChild(el("span","pill "+(ok?"ok":"due"),ok?"Lunas":"Belum lunas"));
+        li.appendChild(top);li.appendChild(mid);
+        if(canWrite){
+          var acts=el("div","acts");
+          if(!ok){
+            var lu=el("button","mini","Tandai lunas");lu.type="button";
+            lu.addEventListener("click",function(){
+              lu.disabled=true;
+              store.update(j.id,{dp:j.fee}).catch(function(e){lu.disabled=false;$("msg").textContent=writeError(e)});
+            });
+            acts.appendChild(lu);
+          }
+          var isArmed=armed===j.id;
+          var del=el("button","mini danger"+(isArmed?" armed":""),isArmed?"Yakin hapus?":"Hapus");del.type="button";
+          del.addEventListener("click",function(){
+            if(armed===j.id){armed=null;store.remove(j.id).catch(function(e){$("msg").textContent=writeError(e)})}
+            else{armed=j.id;clearTimeout(armTimer);armTimer=setTimeout(function(){armed=null;render()},3500);render()}
+          });
+          acts.appendChild(del);
+          li.appendChild(acts);
+        }
+        list.appendChild(li);
+      });
+    }
+
+    var mw=$("monthsWrap"),mb=$("months");mb.textContent="";
+    if(keys.length){
+      var sums=keys.slice(0,6).map(function(k){
+        var s=0;all.forEach(function(j){if(j.date.slice(0,7)===k)s+=j.fee});return {k:k,s:s};
+      });
+      var max=Math.max.apply(null,sums.map(function(x){return x.s}))||1;
+      sums.forEach(function(x){
+        var r=el("div","mrow");
+        r.appendChild(el("span",null,monthShort(x.k)));
+        var t=el("div","track");var i=document.createElement("i");i.style.width=Math.max(3,Math.round(x.s/max*100))+"%";t.appendChild(i);
+        r.appendChild(t);r.appendChild(el("span","v",rp(x.s)));
+        mb.appendChild(r);
+      });
+      mw.hidden=false;
+    }else mw.hidden=true;
+    $("backupWrap").hidden=!jobs.length;
+  }
+
+  function applyMode(local){
+    if(local)setNote("Mode lokal: data hanya tersimpan di HP ini. Buka link lewat akun yang punya akses supaya data tersimpan bersama.");
+    if(!canWrite){
+      $("addCard").hidden=true;
+      var ro=$("roNote");ro.hidden=false;
+      ro.textContent="Kamu hanya bisa melihat catatan ini. Minta pemilik link memberi akses Contributor atau Editor untuk menambah job.";
+    }
+    render();
+  }
+
+  $("today").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"});
+  $("date").value=todayKey();
+  updateSum();render();
+
+  $("backup").addEventListener("click",function(){
+    var q=function(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+    var rows=["tanggal,klien,fee,dp,sisa"];
+    jobs.slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(j){
+      rows.push([j.date,q(j.client),j.fee,j.dp,Math.max(0,j.fee-j.dp)].join(","));
+    });
+    var blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="job-mua-"+todayKey()+".csv";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  });
+  store=localStore();store.start();applyMode(false);
+})();
+</script>
+</body></html>
